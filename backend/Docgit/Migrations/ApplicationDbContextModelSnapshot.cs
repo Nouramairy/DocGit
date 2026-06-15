@@ -30,6 +30,9 @@ namespace Docgit.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BlobName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("Bytes")
                         .HasColumnType("bigint");
 
@@ -60,11 +63,11 @@ namespace Docgit.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BlobName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("Bytes")
                         .HasColumnType("bigint");
-
-                    b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("datetime2");
 
                     b.Property<byte[]>("Content")
                         .HasColumnType("varbinary(max)");
@@ -80,7 +83,6 @@ namespace Docgit.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Extintion")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
@@ -93,12 +95,15 @@ namespace Docgit.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ParentId")
+                    b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
                     b.Property<string>("Path")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("UserID")
                         .HasColumnType("int");
@@ -156,11 +161,13 @@ namespace Docgit.Migrations
 
             modelBuilder.Entity("Docgit.Domain.FileHistory", b =>
                 {
-                    b.HasOne("Docgit.Domain.FileSystemEntity", null)
+                    b.HasOne("Docgit.Domain.FileSystemEntity", "FileEntity")
                         .WithMany("FileHistories")
                         .HasForeignKey("FileEntityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("FileEntity");
                 });
 
             modelBuilder.Entity("Docgit.Domain.FileSystemEntity", b =>
@@ -168,8 +175,7 @@ namespace Docgit.Migrations
                     b.HasOne("Docgit.Domain.FileSystemEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Docgit.Domain.User", "User")
                         .WithMany()
